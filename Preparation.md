@@ -56,7 +56,7 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj204-eBPF-AIGC
     - 【x】 初步选题与计划制定
     - 【x】 调研相关工作与可利用的工具
     - 【x】 学习GPTtrace的实现原理
-    - 【 】 eBPF的基本原理与实现方法
+    - 【x】 eBPF的基本原理与实现方法
 
 ### Milestones
 
