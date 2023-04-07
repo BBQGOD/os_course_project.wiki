@@ -111,3 +111,4 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 - 问题1：支持AIGC Serverless 框架的选择？
 - 问题2：如何实现模型的部署？
 - 问题3：当前设想的优化方法的可行性？
+- 问题4：是否需要先复现现有的方法？
