@@ -42,12 +42,67 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverles
 
 - Background
 
+  - Decoder-only Transformer
+
+    **模型原理**见[GPT原文](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)。
+
+    **模型推理**：模型从输入的token序列中逐个预测下一个token，由于模型中仅有Attention层为非Position-wise运算，因此可以将当前时间步之前的token对应的key和value向量保存下来，从而减少计算量。每次推理时，只需要当前时间步的token对应的Embedding与之前保存的key和value向量。
+
+  - Diffusion Models
+
+    **模型原理**见[Diffusion原文](https://arxiv.org/pdf/2006.11239.pdf)。
+
+    **模型推理**：模型从高斯噪声开始，逐步还原原始图像，每一步都会预测下一步的噪声，因此可以将每一步的噪声保存下来，从而减少计算量。每次推理时，只需要当前时间步的噪声与之前保存的噪声。指导模型生成的一般为VAE生成的向量。
+
 - Motivation
 
   - Scenario
 
-  - Method
+    系统：提供一个serverless的推理平台，支持模型的部署、微调、推理、监控等功能。
+
+    用户：通过平台部署自己的模型，也可以使用平台提供的模型，编写 Serverless 函数，实现自己的业务逻辑。
+
+  - Method：Runtime Rebatching
+
+    - 优化目标：提升吞吐量、提升推理性能
+
+    - Motivation：
+
+      AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Models。这两种模型分别用于文本生成和图像生成，比较火的应用有ChatGPT、Stable Diffusion等。
+
+      在优化吞吐量层面，简单的方法是采用batch的方法进行解决。一般的scheduler会采用adaptive的方法进行设定batch的大小，例如，Cliper和Rafiki使用了一种AIMD的算法来自适应的根据latency进行调整整个batch的size，在GSLICE中使用了一种online-traing的方法来取得optimal的batchsize。但是这些方法都需要在推理之前就确定batchsize，这样会导致吞吐量的不稳定。
+
+      用户在使用模型的过程中，可能会（1）随机给出多样的输入序列，（2）给出数量各异的输入序列，这两种情况都会导致模型的推理时间不稳定。例如用户启动实例后，仅进行了1次推理，这时模型的冷启动成本高，实际计算时间反而短，吞吐量低；用户启动实例后，进行了多次推理，但每次推理的输入序列长度不同，这时进行Batch后，实际计算时间反而长，吞吐量低。
+
+      为了解决这个问题，我构想了一种方法：Runtime Rebatching。该方法的主要思想是在推理过程中，根据针对同一模型的请求，动态调整batch的组成，从而达到提升吞吐量的目的。
+
+      对于Decoder-only Transformer，我们可以将每个请求的输入序列建立Trie树，从而在综合考虑最长公共前缀和batchsize的基础上进行batching。这样，可以提取出每个batch的公共前缀，从而减少计算量，同时，可以建立Prefix Store，如果匹配到相同的前缀，可以直接从Prefix Store中取出结果，进一步减少计算量。
+
+      对于Diffusion Models，我们可以将每个请求的指导模型生成的向量建立连续空间，通过k-近邻算法进行batching。同样的，可以建立Vector Store，如果匹配到相同的向量，可以直接从Vector Store中取出结果，进一步减少计算量。
+
+      方法的缺点是（1）只能用于针对同一模型的多个请求间的batching，（2）可能会导致请求同一模型的多个用户间隔离性降低，因为batching的结果会影响到其他用户的推理结果，（3）生成的结果可能会有一定的偏差。
+
+      *由于AIGC任务的特点，用户会对生成内容有多样性的需求，因此（3）可能不是主要的缺点。*
+
+    > 与已有方法：并发、Tensor Sharing、Ensemble Learning垂直，最终可尝试一并实现。
 
 - Plans
 
+  - [  ] 基础要求-初步：
+    1. [  ] 确定应用的 Severless 框架
+    2. [  ] 确定部署的 AIGC 模型
+    3. [  ] 完成基础要求1
+    4. [  ] 完成基础要求2
+  - [  ] 基础要求-主要：
+    1. [  ] 确定具体的优化方案
+    2. [  ] 完成基础要求3
+    3. [  ] 基于 WASM 设计并实现优化方案
+    4. [  ] 完成基础要求4
+  - [  ] 基础要求-次要：
+    1. [  ] 完成基础要求5
+
 - Problems
+
+  - 问题1：支持AIGC Serverless 框架的选择？
+  - 问题2：如何实现模型的部署？
+  - 问题3：当前设想的优化方法的可行性？
