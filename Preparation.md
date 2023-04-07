@@ -2,17 +2,17 @@
 
 Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverless-WASM-AIGC)
 
-- Basic Requirements
+## Basic Requirements
 
-  - 支持在 serverless 环境中部署和运行两种或以上的 AIGC 引擎，并且能够快速加载和执行预训练模型；
-  - 实现一种可靠、高效的微调方法，能够针对特定任务对预训练模型进行微调，并且在精度和效率方面有较好的表现，并提供一种特定领域的微调结果作为示例（例如针对某种特定小众语言的代码生成，比如 Coq）；
-  - 设计和实现一个 serverless 推导框架，能够自动地部署和调度 AIGC 模型，并且在计算资源利用和成本方面有较好的表现；
-  - 使用 WASM 技术来加速推理和 serverless 的启动，提高系统的执行效率和响应速度；
-  - 实现一种可视化界面，可以方便地展示和管理 AIGC 模型和任务，并且能够实现自动化调度和监控。
+- 支持在 serverless 环境中部署和运行两种或以上的 AIGC 引擎，并且能够快速加载和执行预训练模型；
+- 实现一种可靠、高效的微调方法，能够针对特定任务对预训练模型进行微调，并且在精度和效率方面有较好的表现，并提供一种特定领域的微调结果作为示例（例如针对某种特定小众语言的代码生成，比如 Coq）；
+- 设计和实现一个 serverless 推导框架，能够自动地部署和调度 AIGC 模型，并且在计算资源利用和成本方面有较好的表现；
+- 使用 WASM 技术来加速推理和 serverless 的启动，提高系统的执行效率和响应速度；
+- 实现一种可视化界面，可以方便地展示和管理 AIGC 模型和任务，并且能够实现自动化调度和监控。
 
-- Related Work
+## Related Work
 
-  - INFless: A Native Serverless System for Low-Latency, High-Throughput Inference
+- INFless: A Native Serverless System for Low-Latency, High-Throughput Inference
 
     **背景**：由于无服务器计算系统资源免配置、自动扩缩容与“Pay-as-you-go”的付费模式，其已经被广泛应用到各种领域，包括将机器学习推理任务部署到无服务器计算系统中。
 
@@ -22,13 +22,13 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverles
 
     **设计**：因此，研究者提出了一个基于无服务器计算的原生的机器学习推理框架，该框架可以满足低延时、高吞吐量、低开销的性能需求。该方案的主要设计包括：
 
-    - 内置批处理解决方案与异构硬件支持；
-    - Combined Operator Profiling 方法找到资源配置方案；
-    - Long-Short Term Histogram (LSTH) 策略降低冷启动时间与减少资源浪费。
+  - 内置批处理解决方案与异构硬件支持；
+  - Combined Operator Profiling 方法找到资源配置方案；
+  - Long-Short Term Histogram (LSTH) 策略降低冷启动时间与减少资源浪费。
 
     **结果**：最终的实验表明在满足低延时的系统需求的基础上，可以提高2到5倍的系统吞吐量。
 
-  - Tetris: Memory-efficient Serverless Inference through Tensor Sharing
+- Tetris: Memory-efficient Serverless Inference through Tensor Sharing
 
     **背景**：在无服务器计算框架中执行复杂、内存密集的深度学习推理服务是一个巨大的挑战，这些框架需要以高吞吐量密集部署和维护推理模型。我们观察到在无服务器推理系统中存在过多的内存消耗问题，这是由于大型模型和高数据冗余造成的。
 
@@ -36,73 +36,78 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverles
 
     **结果**：综合评估表明，TETRIS可为推理服务节省高达93%的内存占用，而不会影响延迟，并且可以将函数密度提高30倍。
 
-  - Cocktail: Leveraging Ensemble Learning for Optimized Model Serving in Public Cloud
+- Cocktail: Leveraging Ensemble Learning for Optimized Model Serving in Public Cloud
 
     **核心思想**：利用Model Ensembling提升模型的准确率，同时动态选取集成的模型提升推理性能。
 
-- Background
+## Background
 
-  - Decoder-only Transformer
+- Decoder-only Transformer
 
     **模型原理**见[GPT原文](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)。
 
     **模型推理**：模型从输入的token序列中逐个预测下一个token，由于模型中仅有Attention层为非Position-wise运算，因此可以将当前时间步之前的token对应的key和value向量保存下来，从而减少计算量。每次推理时，只需要当前时间步的token对应的Embedding与之前保存的key和value向量。
 
-  - Diffusion Models
+- Diffusion Models
 
     **模型原理**见[Diffusion原文](https://arxiv.org/pdf/2006.11239.pdf)。
 
     **模型推理**：模型从高斯噪声开始，逐步还原原始图像，每一步都会预测下一步的噪声，因此可以将每一步的噪声保存下来，从而减少计算量。每次推理时，只需要当前时间步的噪声与之前保存的噪声。指导模型生成的一般为VAE生成的向量。
 
-- Motivation
+## Design
 
-  - Scenario
+### Scenario
 
     系统：提供一个serverless的推理平台，支持模型的部署、微调、推理、监控等功能。
 
     用户：通过平台部署自己的模型，也可以使用平台提供的模型，编写 Serverless 函数，实现自己的业务逻辑。
 
-  - Method：Runtime Rebatching
+### Method：Runtime Rebatching
 
-    - 优化目标：提升吞吐量、提升推理性能
+#### 优化目标：提升吞吐量、提升推理性能
 
-    - Motivation：
+#### Motivation
 
-      AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Models。这两种模型分别用于文本生成和图像生成，比较火的应用有ChatGPT、Stable Diffusion等。
+AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Models。这两种模型分别用于文本生成和图像生成，比较火的应用有ChatGPT、Stable Diffusion等。
 
-      在优化吞吐量层面，简单的方法是采用batch的方法进行解决。一般的scheduler会采用adaptive的方法进行设定batch的大小，例如，Cliper和Rafiki使用了一种AIMD的算法来自适应的根据latency进行调整整个batch的size，在GSLICE中使用了一种online-traing的方法来取得optimal的batchsize。但是这些方法都需要在推理之前就确定batchsize，这样会导致吞吐量的不稳定。
+在优化吞吐量层面，简单的方法是采用batch的方法进行解决。一般的scheduler会采用adaptive的方法进行设定batch的大小，例如，Cliper和Rafiki使用了一种AIMD的算法来自适应的根据latency进行调整整个batch的size，在GSLICE中使用了一种online-traing的方法来取得optimal的batchsize。但是这些方法都需要在推理之前就确定batchsize，这样会导致吞吐量的不稳定。
 
-      用户在使用模型的过程中，可能会（1）随机给出多样的输入序列，（2）给出数量各异的输入序列，这两种情况都会导致模型的推理时间不稳定。例如用户启动实例后，仅进行了1次推理，这时模型的冷启动成本高，实际计算时间反而短，吞吐量低；用户启动实例后，进行了多次推理，但每次推理的输入序列长度不同，这时进行Batch后，实际计算时间反而长，吞吐量低。
+用户在使用模型的过程中，可能会（1）随机给出多样的输入序列，（2）给出数量各异的输入序列，这两种情况都会导致模型的推理时间不稳定。例如用户启动实例后，仅进行了1次推理，这时模型的冷启动成本高，实际计算时间反而短，吞吐量低；用户启动实例后，进行了多次推理，但每次推理的输入序列长度不同，这时进行Batch后，实际计算时间反而长，吞吐量低。
 
-      为了解决这个问题，我构想了一种方法：Runtime Rebatching。该方法的主要思想是在推理过程中，根据针对同一模型的请求，动态调整batch的组成，从而达到提升吞吐量的目的。
+为了解决这个问题，我构想了一种方法：Runtime Rebatching。该方法的主要思想是在推理过程中，根据针对同一模型的请求，动态调整batch的组成，从而达到提升吞吐量的目的。
 
-      对于Decoder-only Transformer，我们可以将每个请求的输入序列建立Trie树，从而在综合考虑最长公共前缀和batchsize的基础上进行batching。这样，可以提取出每个batch的公共前缀，从而减少计算量，同时，可以建立Prefix Store，如果匹配到相同的前缀，可以直接从Prefix Store中取出结果，进一步减少计算量。
+对于Decoder-only Transformer，我们可以将每个请求的输入序列建立Trie树，从而在综合考虑最长公共前缀和batchsize的基础上进行batching。这样，可以提取出每个batch的公共前缀，从而减少计算量，同时，可以建立Prefix Store，如果匹配到相同的前缀，可以直接从Prefix Store中取出结果，进一步减少计算量。
 
-      对于Diffusion Models，我们可以将每个请求的指导模型生成的向量建立连续空间，通过k-近邻算法进行batching。同样的，可以建立Vector Store，如果匹配到相同的向量，可以直接从Vector Store中取出结果，进一步减少计算量。
+对于Diffusion Models，我们可以将每个请求的指导模型生成的向量建立连续空间，通过k-近邻算法进行batching。同样的，可以建立Vector Store，如果匹配到相同的向量，可以直接从Vector Store中取出结果，进一步减少计算量。
 
-      方法的缺点是（1）只能用于针对同一模型的多个请求间的batching，（2）可能会导致请求同一模型的多个用户间隔离性降低，因为batching的结果会影响到其他用户的推理结果，（3）生成的结果可能会有一定的偏差。
+方法的缺点是（1）只能用于针对同一模型的多个请求间的batching，（2）可能会导致请求同一模型的多个用户间隔离性降低，因为batching的结果会影响到其他用户的推理结果，（3）生成的结果可能会有一定的偏差。
 
-      *由于AIGC任务的特点，用户会对生成内容有多样性的需求，因此（3）可能不是主要的缺点。*
+*由于AIGC任务的特点，用户会对生成内容有多样性的需求，因此（3）可能不是主要的缺点。*
 
-    > 与已有方法：并发、Tensor Sharing、Ensemble Learning垂直，最终可尝试一并实现。
+> 与已有方法：并发、Tensor Sharing、Ensemble Learning垂直，最终可尝试一并实现。
 
-- Plans
+## Plans
 
-  - [  ] 基础要求-初步：
-    1. [  ] 确定应用的 Severless 框架
-    2. [  ] 确定部署的 AIGC 模型
-    3. [  ] 完成基础要求1
-    4. [  ] 完成基础要求2
-  - [  ] 基础要求-主要：
-    1. [  ] 确定具体的优化方案
-    2. [  ] 完成基础要求3
-    3. [  ] 基于 WASM 设计并实现优化方案
-    4. [  ] 完成基础要求4
-  - [  ] 基础要求-次要：
-    1. [  ] 完成基础要求5
+### [  ] 基础要求-初步
 
-- Problems
+1. [  ] 确定应用的 Severless 框架
+2. [  ] 确定部署的 AIGC 模型
+3. [  ] 完成基础要求1
+4. [  ] 完成基础要求2
 
-  - 问题1：支持AIGC Serverless 框架的选择？
-  - 问题2：如何实现模型的部署？
-  - 问题3：当前设想的优化方法的可行性？
+### [  ] 基础要求-主要
+
+1. [  ] 确定具体的优化方案
+2. [  ] 完成基础要求3
+3. [  ] 基于 WASM 设计并实现优化方案
+4. [  ] 完成基础要求4
+
+### [  ] 基础要求-次要
+
+1. [  ] 完成基础要求5
+
+## Problems
+
+- 问题1：支持AIGC Serverless 框架的选择？
+- 问题2：如何实现模型的部署？
+- 问题3：当前设想的优化方法的可行性？
