@@ -58,9 +58,9 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverles
 
 ### Scenario
 
-    系统：提供一个serverless的推理平台，支持模型的部署、微调、推理、监控等功能。
+- 系统：提供一个serverless的推理平台，支持模型的部署、微调、推理、监控等功能。
 
-    用户：通过平台部署自己的模型，也可以使用平台提供的模型，编写 Serverless 函数，实现自己的业务逻辑。
+- 用户：通过平台部署自己的模型，也可以使用平台提供的模型，编写 Serverless 函数，实现自己的业务逻辑。
 
 ### Method：Runtime Rebatching
 
@@ -111,7 +111,9 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 - 问题1：支持AIGC Serverless 框架的选择？
 
   > 一般的Serverless框架是通用的，支持容器化的应用。部署AI框架推理制作对应的容器镜像即可，可以打包专门的model server（如TensorFlow Serving），也可以打包python代码。
+  >
   > 论文提的比较多的是OpenFaaS这个Serverless框架，它相对简单但功能也会简陋一点，我跑起来过，可能对于我们还比较合适。
+  >
   > KNative是另一个Serverless框架。事实上你们可以看到一个成熟的Serverless ML推理框架KServe，我感觉在设计上可以参考它。这个组合看起来功能十分大而全，但可能不太适合作为我们的起点。
 
 - 问题2：如何实现模型的部署？
