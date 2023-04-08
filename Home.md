@@ -8,4 +8,10 @@ Welcome to the os_course_project wiki!
 
 > Pre-requisite: docker, kubectl
 
+### OpenFaas
 
+## Deployed Model Selection
+
+- GPT-2
+
+- Stable Diffusion
