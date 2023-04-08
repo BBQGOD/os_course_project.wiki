@@ -15,3 +15,9 @@ Welcome to the os_course_project wiki!
 - GPT-2
 
 - Stable Diffusion
+
+## Next Step
+
+- [] Model Dockerization
+- [] Model Deployment
+- [] Inference(/Training) Testing
