@@ -1,1 +1,11 @@
+# OS Course Project
+
 Welcome to the os_course_project wiki!
+
+## Setup
+
+### K3d
+
+> Pre-requisite: docker, kubectl
+
+
