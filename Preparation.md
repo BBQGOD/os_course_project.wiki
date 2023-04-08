@@ -109,6 +109,19 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 ## Problems
 
 - 问题1：支持AIGC Serverless 框架的选择？
+
+  > 一般的Serverless框架是通用的，支持容器化的应用。部署AI框架推理制作对应的容器镜像即可，可以打包专门的model server（如TensorFlow Serving），也可以打包python代码。
+  > 论文提的比较多的是OpenFaaS这个Serverless框架，它相对简单但功能也会简陋一点，我跑起来过，可能对于我们还比较合适。
+  > KNative是另一个Serverless框架。事实上你们可以看到一个成熟的Serverless ML推理框架KServe，我感觉在设计上可以参考它。这个组合看起来功能十分大而全，但可能不太适合作为我们的起点。
+
 - 问题2：如何实现模型的部署？
+
+  > 将模型服务器或者python代码打包成容器并利用Serverless平台的部署方法即可。如果你指的是模型的量化、专为推理的优化，这些可能得额外做。
+
 - 问题3：当前设想的优化方法的可行性？
+
+  > 可以在本地试一试。
+
 - 问题4：是否需要先复现现有的方法？
+
+  > 复现过tetris的tensor sharing，这个本质的修改不多；这篇文章的实验做得有些trick，实际提升未必有它声称的那么大。我认为在我们比较关注的组件上可以尝试下复现，这样后续修改也更熟悉，但不必完整实现。
