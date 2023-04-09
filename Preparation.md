@@ -90,8 +90,8 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 
 ### [  ] 基础要求-初步
 
-1. [  ] 确定应用的 Severless 框架
-2. [  ] 确定部署的 AIGC 模型
+1. [ x ] 确定应用的 Severless 框架
+2. [ x ] 确定部署的 AIGC 模型
 3. [  ] 完成基础要求1
 4. [  ] 完成基础要求2
 
