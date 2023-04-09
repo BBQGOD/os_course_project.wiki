@@ -21,3 +21,4 @@ Welcome to the os_course_project wiki!
 - [] Model Dockerization
 - [] Model Deployment
 - [] Inference(/Training) Testing
+- [] Function-level Batching
