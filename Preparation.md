@@ -52,7 +52,7 @@ Contest project repository: [OSCOMP](https://github.com/oscomp/proj202-Serverles
 
     **模型原理**见[Diffusion原文](https://arxiv.org/pdf/2006.11239.pdf)。
 
-    **模型推理**：模型从高斯噪声开始，逐步还原原始图像，每一步都会预测下一步的噪声，因此可以将每一步的噪声保存下来，从而减少计算量。每次推理时，只需要当前时间步的噪声与之前保存的噪声。指导模型生成的一般为VAE生成的向量。
+    **模型推理**：模型从高斯噪声开始，逐步还原原始图像，指导模型一般为VAE，从输入生成的向量称为 Guidance。扩散模型每一步都会按照 Guidance 预测下一步的噪声，因此可以将 Guidance 相似的请求（在噪声大的时间步上）合并，从而减少计算量。每次推理时，只需要当前时间步的Guidance与之前时间步去噪的扩散对象。
 
 ## Design
 
@@ -88,7 +88,7 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 
 ## Plans
 
-### [  ] 基础要求-初步
+### [ x ] 基础要求-初步
 
 1. [ x ] 确定应用的 Severless 框架
 2. [ x ] 确定部署的 AIGC 模型
@@ -97,7 +97,7 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 
 ### [  ] 基础要求-主要
 
-1. [  ] 确定具体的优化方案
+1. [ x ] 确定具体的优化方案
 2. [  ] 完成基础要求3
 3. [  ] 基于 WASM 设计并实现优化方案
 4. [  ] 完成基础要求4

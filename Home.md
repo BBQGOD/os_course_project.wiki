@@ -39,10 +39,6 @@ Welcome to the os_course_project wiki!
         --image=stefanprodan/faas-grafana:4.6.3 \
         --port=3000 \
         grafana
-    kubectl -n openfaas run \
-        --image=stefanprodan/faas-grafana:4.6.3 \
-        --port=3000 \
-        grafana
     kubectl port-forward pod/grafana 3000:3000 -n openfaas
     ```
 
@@ -70,7 +66,7 @@ Welcome to the os_course_project wiki!
         faas-cli up -f sd.yml
         ```
 
-    - Download Huggingface GPT-2 Model to `functions\gpt2\hf_gpt2`, SD Model to `TODO`
+    - Download Huggingface GPT-2 Model to `functions\gpt2\hf_gpt2`, SD Model to `functions\sd\ckpts`
 
     - Deploy Serverless Function
 
@@ -79,9 +75,14 @@ Welcome to the os_course_project wiki!
         faas-cli up -f sd.yml
         ```
 
+2. Test Benchmark
+
 ## Next Step
 
 - [ x ] Model Dockerization
 - [ x ] Model Deployment
 - [ x ] Inference(/Training) Testing
-- [  ] Function-level Batching
+- [ - ] Function-level Batching
+- [   ] Prefix-based Batching
+- [   ] KNN-based Batching
+- [   ] Multi-model Deployment & Scheduling
