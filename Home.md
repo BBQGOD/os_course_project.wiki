@@ -29,7 +29,7 @@ Welcome to the os_course_project wiki!
 
     ```bash
     echo $(kubectl get secret -n openfaas basic-auth -o jsonpath="{.data.basic-auth-password}" | base64 --decode; echo) > ~/faas_pass.txt
-    cat ~/faas_pass.txt | faas-cli login -u user --password-stdin
+    cat ~/faas_pass.txt | faas-cli login --password-stdin
     ```
 
 4. Monitoring by Grafana
