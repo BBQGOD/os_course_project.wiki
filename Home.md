@@ -82,8 +82,8 @@ Welcome to the os_course_project wiki!
 - [ x ] Model Dockerization
 - [ x ] Model Deployment
 - [ x ] Inference(/Training) Testing
-- [ - ] Function-level Batching
-- [   ] Prefix-based Batching
-- [   ] Prefix Cache
+- [ x ] Function-level Batching
+- [ - ] Prefix-based Batching
+- [ - ] Prefix Cache
 - [   ] KNN-based Batching
 - [   ] Multi-model Deployment & Scheduling
