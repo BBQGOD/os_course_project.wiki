@@ -27,3 +27,11 @@
     可能探索：针对FIFO，LRU等简单策略性能进行测试。
 
 - 真实测试数据获取：目前我们采用的是随机生成的测试数据，需要考虑如何获取真实的多轮对话测试数据。
+
+    使用[任务导向型多轮对话数据集](https://github.com/thu-coai/CrossWOZ)，该数据集包含了多轮对话的真实数据。
+
+    > 来自论文：“CrossWOZ: A Large-Scale Chinese Cross-Domain Task-Oriented Dialogue Dataset”
+
+- Redis数据库伸缩：目前我们采用的是单机版的Redis数据库，需要考虑如何进行伸缩，以适应大规模的多轮对话任务。
+
+    可能探索：将数据库部署于Serverless框架中，利用Serverless框架的伸缩性，实现数据库的伸缩。
