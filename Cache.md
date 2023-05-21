@@ -26,7 +26,9 @@
 
     ![redis](./redis.png)
 
-    由于OpenFaaS Function内无法建立tcp连接，因此需要独立进程部署Redis数据库，并完成http接口的封装。代码见`batching/redis_server`，基于Flask框架实现。
+    > 由于OpenFaaS Function内无法建立tcp连接，因此需要独立进程部署Redis数据库，并完成http接口的封装。代码见`batching/redis_server`，基于Flask框架实现。
+
+    后续发现，可以通过docker提供的虚拟网桥技术，直接在OpenFaaS Function中调用Redis数据库，因此可以省去独立进程的部署。需要在`redis.conf`中配置`bind 172.0.0.1 -::1`，以及`protected-mode no`等参数。同时在运行时，指定`--port`以及`--protected-mode no`。
 
 2. 建立历史对话缓存
 
