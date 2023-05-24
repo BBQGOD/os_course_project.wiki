@@ -14,4 +14,28 @@
 
     缺点：也需要在每个函数镜像中独立安装GPU驱动；但可以实现GPU资源动态调度。
 
-## TODO
+## 尝试对OpenFaas Function打通GPU资源
+
+1. 硬件：单卡`RTX 3090`
+
+2. 驱动：`nvidia-driver`
+
+3. k8s GPU环境配置：
+
+    ```bash
+    kubectl create -f https://raw.githubusercontent.com/NVIDIA/k8s-device-plugin/v0.14.0/nvidia-device-plugin.yml
+    ```
+
+4. OpenFaas GPU环境配置：
+
+    未实现
+
+5. Docker Image GPU环境配置：安装`pytorch`时，指定安装了对应版本的cuda toolkit。
+
+## GPU调度策略
+
+1. 资源分配指标：显存占用量
+
+2. 利用OpenFaas Scale to Zero特性释放资源，替换为待调度函数。
+
+3. 多卡分配方式：仿照堆内存分配策略，采用最差分配策略，即每次分配显存最大的卡。
