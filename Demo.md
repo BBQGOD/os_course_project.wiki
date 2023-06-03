@@ -2,7 +2,7 @@
 
 ## 多候选单轮对话
 
-> 体现批处理与Prefix-based批处理的加速效果
+> 体现批处理与Prefix优化（聚合计算、缓存）批处理的加速效果
 
 ### 背景简介
 
@@ -16,7 +16,7 @@ OTP (On Top of Platform)方式实现的Demo基于Openfaas框架，利用了GPT�
 
 效果图：
 
-![]()
+![demo1](./demo1.png)
 
 从效率和资源使用角度来看，批处理模式是最优的，因为它能够在有限的资源下处理更多的请求，而且访问延迟也更低。前缀优化批处理模式则进一步降低了计算用时，因为共享的前缀信息可以减少一部分计算。当对话内容较长时，这种优化的效果更为显著，因为长对话的上下文编码需要更多的计算资源。
 
@@ -31,20 +31,20 @@ OTP (On Top of Platform)方式实现的Demo基于Openfaas框架，利用了GPT�
     python3 app.py
     ```
 
-2. 使用单个命令行即可切换不同的访问模式（替换“你好”为询问内容）
+2. 使用单个命令行即可切换不同的访问模式（替换“你好”的URI编码`%E4%B8%AD%E6%96%87`为询问内容的URI编码即可）
 
     ```bash
     # 顺序模式
-    curl -X GET -H "Content-Type: application/json" -d '{"query": "你好"}' http://localhost:7050/send_sequential
+    curl -X GET http://localhost:7050/send_sequential?query=%E4%B8%AD%E6%96%87
 
     # 直接并发模式
-    curl -X GET -H "Content-Type: application/json" -d '{"text": "你好"}' http://localhost:7050/send_concurrency
+    curl -X GET http://localhost:7050/send_concurrency?query=%E4%B8%AD%E6%96%87
 
     # 批处理模式
-    curl -X GET -H "Content-Type: application/json" -d '{"text": "你好"}' http://localhost:7050/send_batch
+    curl -X GET http://localhost:7050/send_batch?query=%E4%B8%AD%E6%96%87
 
     # 前缀优化批处理模式
-    curl -X GET -H "Content-Type: application/json" -d '{"text": "你好"}' http://localhost:7050/send_prefixbatch
+    curl -X GET http://localhost:7050/send_prefixbatch?query=%E4%B8%AD%E6%96%87
     ```
 
 ## 多轮代码生成
@@ -63,9 +63,9 @@ OTP (On Top of Platform)方式实现的Demo使用Openfaas作为后端，利用Co
 
 效果图：
 
-![]()
+![demo2-1](./demo2-1.png)
 
-最终结论是，在缓存开启时，代码生成速度得到了加速，特别是在对话轮数多的时候，这种加速的效果更为显著。这是因为在多轮对话中，很多代码都需要根据之前的对话内容进行修改或扩展，而缓存可以让系统直接使用之前的编码结果，省去了重复编码的时间。
+最终结论是，在缓存开启时，代码生成速度得到了加速，特别是在对话轮数多的时候，这种加速的效果更为显著，不开启缓存时甚至会超出http响应时间窗口上限。这是因为在多轮对话中，很多代码都需要根据之前的对话内容进行修改或扩展，而缓存可以让系统直接使用之前的编码结果，省去了重复编码的时间。
 
 ### 访问方式
 
