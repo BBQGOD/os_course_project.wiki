@@ -30,7 +30,7 @@
 
     未实现
 
-5. Docker Image GPU环境配置：安装`pytorch`时，指定安装了对应版本的cuda toolkit。
+5. Docker Image GPU环境配置：安装`pytorch`时，指定安装了对应版本的cuda toolkit；同时使用`nvidia-docker`插件，进行GPU资源的识别。
 
 ## GPU调度策略
 
