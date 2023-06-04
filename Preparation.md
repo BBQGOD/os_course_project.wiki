@@ -76,7 +76,7 @@ AIGC中广泛应用的模型有两种：Decoder-only Transformer和Diffusion Mod
 
 为了解决这个问题，我构想了一种方法：Runtime Rebatching。该方法的主要思想是在推理过程中，根据针对同一模型的请求，动态调整batch的组成，从而达到提升吞吐量的目的。
 
-对于Decoder-only Transformer，我们可以将每个请求的输入序列建立Trie树，从而在综合考虑最长公共前缀和batchsize的基础上进行batching。这样，可以提取出每个batch的公共前缀，从而减少计算量，同时，可以建立Prefix Store，如果匹配到相同的前缀，可以直接从Prefix Store中取出结果，进一步减少计算量。
+对于Decoder-only Transformer，我们可以将每个请求的输入序列建立Trie树，从而在综合考虑最长公共前缀和batchsize的基础上进行batching。这样，可以提取出每个batch的公共前缀，从而减少计算量，同时，可以基于KV数据库建立Prefix Store，如果匹配到相同的前缀，可以直接从Prefix Store中取出结果，进一步减少计算量。
 
 对于Diffusion Models，我们可以将每个请求的指导模型生成的向量建立连续空间，通过k-近邻算法进行batching。同样的，可以建立Vector Store，如果匹配到相同的向量，可以直接从Vector Store中取出结果，进一步减少计算量。
 
